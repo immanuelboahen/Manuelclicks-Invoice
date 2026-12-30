@@ -36,7 +36,12 @@ const PDF_B64='JVBERi0xLjMKJcTl8uXrp/Og0MTGCjggMCBvYmoKPDwgL0xlbmd0aCAyNDgyIC9Ga
 const $=id=>document.getElementById(id);
 let generatedPdfUrl=null;
 function clearGeneratedPdf(){if(generatedPdfUrl){URL.revokeObjectURL(generatedPdfUrl);generatedPdfUrl=null;} $('pdfActions').hidden=true;$('openPdf').removeAttribute('href');$('downloadPdf').removeAttribute('href');}
-function money(n){return 'GH₵'+Number(n||0).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money(n){
+  return 'GHS '+Number(n||0).toLocaleString('en-GH',{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
 function dateText(v){if(!v)return '';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
 function update(){const total=Number($('fee').value)||0;const paid=Number($('paid').value)||0;$('deposit').textContent=money(paid);$('balance').textContent=money(Math.max(0,total-paid));}
 $('fee').addEventListener('input',update);$('paid').addEventListener('input',update);
@@ -57,7 +62,8 @@ try {
     'The original contract template could not be opened. ' +
     (loadError.message || '')
   );
-};const page=pdf.getPages()[0];const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+};const page=pdf.getPages()[0];const font=await pdf.embedFont(StandardFonts.Helvetica);
+const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const H=page.getHeight(), SCALE=120/72;
  // The source page was measured from a 120-dpi preview; convert pixel positions to PDF points.
  const box=(px,py,pw,ph)=>page.drawRectangle({x:px/SCALE,y:H-(py+ph)/SCALE,width:pw/SCALE,height:ph/SCALE,color:rgb(1,1,1)});
