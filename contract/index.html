@@ -44,7 +44,20 @@ const today=new Date();$('agreementDate').value=[today.getFullYear(),String(toda
 $('f').addEventListener('reset',()=>setTimeout(()=>{update();clearGeneratedPdf();$('status').textContent='Form cleared.';},0));update();
 $('f').addEventListener('submit',async e=>{e.preventDefault();const btn=$('generate');$('status').textContent='Preparing your contract…';btn.disabled=true;btn.textContent='Creating PDF…';try{
  if(!window.PDFLib)throw new Error('PDF library did not load. Check your internet connection and reopen this file.');
- const {PDFDocument, rgb, StandardFonts}=PDFLib;const bytes=Uint8Array.from(atob(PDF_B64),c=>c.charCodeAt(0));const pdf=await PDFDocument.load(bytes);const page=pdf.getPages()[0];const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+ const {PDFDocument, rgb, StandardFonts}=PDFLib;const bytes=Uint8Array.from(atob(PDF_B64),c=>c.charCodeAt(0));let pdf;
+
+try {
+  pdf = await PDFDocument.load(bytes, {
+    ignoreEncryption: true,
+    throwOnInvalidObject: false,
+    updateMetadata: false
+  });
+} catch (loadError) {
+  throw new Error(
+    'The original contract template could not be opened. ' +
+    (loadError.message || '')
+  );
+};const page=pdf.getPages()[0];const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const H=page.getHeight(), SCALE=120/72;
  // The source page was measured from a 120-dpi preview; convert pixel positions to PDF points.
  const box=(px,py,pw,ph)=>page.drawRectangle({x:px/SCALE,y:H-(py+ph)/SCALE,width:pw/SCALE,height:ph/SCALE,color:rgb(1,1,1)});
