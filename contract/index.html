@@ -67,7 +67,17 @@ const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const H=page.getHeight(), SCALE=120/72;
  // The source page was measured from a 120-dpi preview; convert pixel positions to PDF points.
  const box=(px,py,pw,ph)=>page.drawRectangle({x:px/SCALE,y:H-(py+ph)/SCALE,width:pw/SCALE,height:ph/SCALE,color:rgb(1,1,1)});
- const put=(s,px,py,size=9)=>page.drawText(String(s),{x:px/SCALE+2,y:H-(py+14)/SCALE,font,size,color:rgb(0,0,0),maxWidth:500});
+ const put=(s,px,py,size=9)=>{
+  const safeText=String(s).replace(/\u20b5/g,'GHS ');
+  return page.drawText(safeText,{
+    x:px/SCALE+2,
+    y:H-(py+14)/SCALE,
+    font,
+    size,
+    color:rgb(0,0,0),
+    maxWidth:500
+  });
+};
  const fields=[
   {x:438,y:171,w:105,h:18,t:dateText($('agreementDate').value)},
   {x:270,y:201,w:285,h:19,t:$('client').value},
